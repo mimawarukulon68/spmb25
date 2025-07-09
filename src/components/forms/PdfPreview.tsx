@@ -10,11 +10,7 @@ import {
 import {
   Download,
   X,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
   FileText,
-  ExternalLink,
 } from "lucide-react";
 import type { RegistrationFormData } from "@/lib/schemas";
 import { FormulirF4 } from "@/components/forms/FormulirF4";
@@ -31,19 +27,10 @@ interface PdfPreviewProps {
 export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
   const [pdfUrl, setPdfUrl] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [mobileZoom, setMobileZoom] = useState(0.5); // Start smaller for mobile
   const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const [pdfPreviewReady, setPdfPreviewReady] = useState(false);
   const pdfPreviewId = "pdf-preview-html";
-
-  // Render elemen tersembunyi untuk PDF (harus visible di DOM, tapi di luar layar)
-  useEffect(() => {
-    setPdfPreviewReady(isOpen);
-    return () => setPdfPreviewReady(false);
-  }, [isOpen]);
 
   // Desktop: klik tombol langsung buka tab baru, tidak render modal
   useEffect(() => {
@@ -77,24 +64,6 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
       }
     };
   }, [isOpen, isMobile]);
-
-  const generatePreview = async () => {
-    setIsLoading(true);
-    try {
-      // Gunakan preview HTML untuk generate PDF preview (opsional, bisa dihapus jika tidak dipakai)
-      // Atau bisa diisi dengan setPdfUrl("") jika hanya ingin preview HTML saja di mobile
-      setPdfUrl("");
-    } catch (error) {
-      toast({
-        title: "Gagal membuat pratinjau",
-        description: "Terjadi kesalahan saat membuat pratinjau PDF",
-        variant: "destructive",
-      });
-      onClose();
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // Fungsi ambil elemen HTML preview
   const getPreviewElement = () => {
@@ -169,36 +138,11 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
     }
   };
 
-  const handleZoomIn = () => {
-    setZoom((prev) => Math.min(prev + 0.25, 3));
-  };
-
-  const handleZoomOut = () => {
-    setZoom((prev) => Math.max(prev - 0.25, 0.5));
-  };
-
-  const handleResetZoom = () => {
-    setZoom(1);
-  };
-
-  const handleMobileZoomIn = () => {
-    setMobileZoom((prev) => Math.min(prev + 0.1, 1.2));
-  };
-
-  const handleMobileZoomOut = () => {
-    setMobileZoom((prev) => Math.max(prev - 0.1, 0.3));
-  };
-
-  const handleMobileResetZoom = () => {
-    setMobileZoom(0.5);
-  };
-
   const handleClose = () => {
     if (pdfUrl) {
       URL.revokeObjectURL(pdfUrl);
       setPdfUrl("");
     }
-    setZoom(1);
     onClose();
   };
 
@@ -214,7 +158,7 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
       {isMobile && (
         <Dialog open={isOpen} onOpenChange={handleClose}>
           <DialogContent
-            className="max-w-full w-full h-screen p-0 gap-0 m-0 rounded-none"
+            className="max-w-full w-full h-screen p-0 gap-0 m-0 rounded-none flex flex-col"
             style={{ height: "100dvh" }}
           >
             <DialogHeader className="p-3 border-b bg-white z-10 flex-shrink-0">
@@ -232,61 +176,21 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
                 </Button>
               </div>
             </DialogHeader>
-            <div className="flex-1 overflow-auto bg-gray-100">
-              <div
-                className="h-full overflow-auto bg-gray-100 flex justify-center"
-                style={{
-                  WebkitOverflowScrolling: "touch",
-                }}
-              >
-                <div className="min-w-fit p-4">
+            <div className="flex-1 overflow-auto bg-gray-100 flex justify-center">
+                <div className="min-w-fit h-fit p-4">
                   <div
-                    className="bg-white shadow-lg transition-transform duration-200"
+                    className="bg-white shadow-lg"
                     style={{
                       width: "210mm",
                       minHeight: "330mm",
-                      transform: `scale(${mobileZoom})`,
-                      transformOrigin: "top center",
                     }}
                   >
                     <FormulirF4 registration={registration} />
                   </div>
                 </div>
-              </div>
             </div>
-            {/* Mobile Footer with Zoom and Action Buttons */}
+            {/* Mobile Footer with Action Buttons */}
             <div className="border-t bg-white flex-shrink-0">
-              <div className="flex items-center justify-center gap-4 p-2 border-b">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleMobileZoomOut}
-                  disabled={mobileZoom <= 0.3}
-                  className="h-8 w-8 p-0"
-                >
-                  <ZoomOut className="w-4 h-4" />
-                </Button>
-                <span className="text-sm min-w-[60px] text-center font-medium">
-                  {Math.round(mobileZoom * 100)}%
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleMobileZoomIn}
-                  disabled={mobileZoom >= 1.2}
-                  className="h-8 w-8 p-0"
-                >
-                  <ZoomIn className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleMobileResetZoom}
-                  className="h-8 w-8 p-0"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </Button>
-              </div>
               <div className="flex gap-3 justify-center max-w-sm mx-auto p-3">
                 <Button
                   onClick={openPdfInNewTab}
