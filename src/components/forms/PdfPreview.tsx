@@ -211,15 +211,14 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
             </DialogHeader>
             <div className="flex-1 overflow-auto bg-gray-100">
               <div
-                className="h-full overflow-auto bg-gray-100"
+                className="h-full overflow-auto bg-gray-100 flex justify-center"
                 style={{
                   WebkitOverflowScrolling: "touch",
-                  touchAction: "pan-x pan-y",
                 }}
               >
-                <div className="min-w-fit mx-auto p-4">
+                <div className="min-w-fit p-4">
                   <div
-                    className="bg-white shadow-lg mx-auto transition-transform duration-200"
+                    className="bg-white shadow-lg transition-transform duration-200"
                     style={{
                       width: "210mm",
                       minHeight: "330mm",
