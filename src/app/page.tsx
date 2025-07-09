@@ -2,14 +2,13 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faHome,
-  faBook,
-  faFileSignature,
-  faClipboardList,
-  faSquarePhoneFlip,
-} from '@fortawesome/free-solid-svg-icons';
+  Home as HomeIcon,
+  Book,
+  FileSignature,
+  ClipboardList,
+  Phone,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,11 +19,11 @@ const BottomNavbar = () => {
   const [activeTab, setActiveTab] = useState('Beranda');
 
   const navItems = [
-    { name: 'Beranda', path: '#', icon: faHome },
-    { name: 'Panduan', path: '#', icon: faBook },
-    { name: 'Formulir', path: '#', icon: faFileSignature },
-    { name: 'Hasil SPMB', path: '#', icon: faClipboardList },
-    { name: 'Kontak', path: '#', icon: faSquarePhoneFlip },
+    { name: 'Beranda', path: '#', icon: HomeIcon },
+    { name: 'Panduan', path: '#', icon: Book },
+    { name: 'Formulir', path: '#', icon: FileSignature },
+    { name: 'Hasil SPMB', path: '#', icon: ClipboardList },
+    { name: 'Kontak', path: '#', icon: Phone },
   ];
 
   const createRipple = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -58,6 +57,7 @@ const BottomNavbar = () => {
       <div className="flex h-full items-center justify-around">
         {navItems.map((item) => {
           const isActive = activeTab === item.name;
+          const IconComponent = item.icon;
           return (
             <button
               key={item.name}
@@ -69,14 +69,8 @@ const BottomNavbar = () => {
             >
               <div className="relative z-10 flex flex-col items-center justify-center">
                 <div className="flex h-6 w-6 items-center justify-center">
-                  {item.icon && (
-                     <FontAwesomeIcon
-                        icon={item.icon}
-                        style={{
-                          fontSize: '20px',
-                          height: item.name === 'Kontak' ? '23px' : '20px',
-                        }}
-                      />
+                  {IconComponent && (
+                     <IconComponent className="h-5 w-5" />
                   )}
                 </div>
                 <span className="block whitespace-nowrap text-[11px] font-semibold leading-3">

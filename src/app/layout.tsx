@@ -2,9 +2,6 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google'; // Import Poppins
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import { config } from '@fortawesome/fontawesome-svg-core';
-import '@fortawesome/fontawesome-svg-core/styles.css';
-config.autoAddCss = false;
 
 // Setup fonts using next/font
 const poppins = Poppins({
