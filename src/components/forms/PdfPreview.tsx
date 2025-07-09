@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,6 +20,7 @@ import { FormulirF4 } from '@/components/forms/FormulirF4';
 import { generatePDF } from '@/lib/pdf-generator';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
 interface PdfPreviewProps {
   isOpen: boolean;
@@ -27,101 +28,30 @@ interface PdfPreviewProps {
   registration: RegistrationFormData;
 }
 
-// Helper function to calculate distance between two touch points
-const getDistance = (touches: TouchList): number => {
-  const [touch1, touch2] = [touches[0], touches[1]];
-  return Math.sqrt(
-    Math.pow(touch1.clientX - touch2.clientX, 2) + Math.pow(touch1.clientY - touch2.clientY, 2)
-  );
-};
-
 export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const pdfPreviewId = 'pdf-preview-html';
   const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
-
-  // --- State and Refs for Gesture Handling ---
-  const [transform, setTransform] = useState({ scale: 0.5, x: 0, y: 0 });
-  const viewContainerRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  // Store initial state of a gesture
-  const gestureStateRef = useRef({
-    initialPinchDistance: 0,
-    initialTransform: { scale: 0.5, x: 0, y: 0 },
-    lastPanPoint: { x: 0, y: 0 },
-    isPinching: false,
-  });
-
-  // --- Functions for View Control ---
-  const setInitialView = useCallback(() => {
-    if (isMobile && viewContainerRef.current && contentRef.current) {
-        const containerWidth = viewContainerRef.current.offsetWidth;
-        // A4 width in mm is 210. In pixels at 96 DPI it's about 794px.
-        // We use a fixed value to avoid layout shifts.
-        const contentWidth = 794; 
-        const scale = containerWidth / contentWidth;
-        setTransform({ scale: scale * 0.95, x: 0, y: 0 });
-    } else {
-        setTransform({ scale: 1, x: 0, y: 0 });
-    }
-  }, [isMobile]);
-
+  
+  // Prevent page zoom on mobile when modal is open
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => setInitialView(), 0);
+    if (isMobile && isOpen) {
+      const viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport) {
+        const originalContent = viewport.getAttribute('content');
+        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=no');
+
+        return () => {
+          if (originalContent) {
+            viewport.setAttribute('content', originalContent);
+          }
+        };
+      }
     }
-  }, [isOpen, setInitialView]);
-  
-  const resetView = () => {
-    setInitialView();
-  };
-  
-  // --- Gesture Handlers (Touch Events) ---
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2) { // Pinch Start
-      gestureStateRef.current.isPinching = true;
-      gestureStateRef.current.initialPinchDistance = getDistance(e.touches);
-      gestureStateRef.current.initialTransform = { ...transform };
-    } else if (e.touches.length === 1) { // Pan Start
-      gestureStateRef.current.isPinching = false;
-      gestureStateRef.current.lastPanPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-  };
+  }, [isOpen, isMobile]);
 
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    // Prevent page scroll while manipulating content
-    if(e.touches.length > 0) e.preventDefault(); 
-    
-    if (e.touches.length === 2 && gestureStateRef.current.isPinching) { // Pinching
-      const newPinchDistance = getDistance(e.touches);
-      if (gestureStateRef.current.initialPinchDistance === 0) return;
-      const scaleRatio = newPinchDistance / gestureStateRef.current.initialPinchDistance;
-      const newScale = gestureStateRef.current.initialTransform.scale * scaleRatio;
-      
-      setTransform(prev => ({...prev, scale: Math.max(0.3, Math.min(newScale, 4))}));
-      
-    } else if (e.touches.length === 1 && !gestureStateRef.current.isPinching) { // Panning
-      const touch = e.touches[0];
-      const dx = touch.clientX - gestureStateRef.current.lastPanPoint.x;
-      const dy = touch.clientY - gestureStateRef.current.lastPanPoint.y;
 
-      setTransform(prev => ({
-        ...prev,
-        x: prev.x + dx,
-        y: prev.y + dy,
-      }));
-      
-      gestureStateRef.current.lastPanPoint = { x: touch.clientX, y: touch.clientY };
-    }
-  };
-
-  const handleTouchEnd = () => {
-    gestureStateRef.current.isPinching = false;
-  }
-
-  // --- PDF Generation and other helpers ---
   const getPreviewElement = () => {
     return document.getElementById(pdfPreviewId);
   };
@@ -194,7 +124,7 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
     }
   };
 
-  // Desktop behavior
+  // Desktop behavior: auto open in new tab and close modal
   useEffect(() => {
     if (isOpen && !isMobile) {
       setTimeout(() => {
@@ -232,42 +162,45 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
               </div>
             </DialogHeader>
             
-            <div
-              ref={viewContainerRef}
-              className="flex-1 overflow-hidden bg-gray-100 flex justify-center items-center"
-              style={{ touchAction: 'none' }} // Crucial for JS gesture handling
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
+            <TransformWrapper
+              initialScale={1}
+              minScale={0.2}
+              maxScale={4}
+              centerOnInit
+              limitToBounds
+              doubleClick={{ disabled: true }}
             >
-              <div
-                ref={contentRef}
-                style={{
-                  transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
-                  transformOrigin: 'center center',
-                }}
-              >
-                  <div className="bg-white shadow-lg" style={{width: '210mm', minHeight: '330mm'}}>
-                    <FormulirF4 registration={registration} />
+              {({ resetTransform, ...rest }) => (
+                <>
+                  <div className="flex-1 overflow-hidden bg-gray-100">
+                    <TransformComponent
+                      wrapperStyle={{ width: "100%", height: "100%" }}
+                      contentStyle={{ width: "fit-content", margin: "auto" }}
+                    >
+                      <div className="bg-white shadow-lg" style={{width: '210mm', minHeight: '330mm'}}>
+                        <FormulirF4 registration={registration} />
+                      </div>
+                    </TransformComponent>
                   </div>
-              </div>
-            </div>
 
-            <div className="border-t bg-white flex-shrink-0">
-              <div className="flex gap-2 justify-center max-w-sm mx-auto p-3">
-                 <Button onClick={resetView} variant="outline" size="icon" aria-label="Reset View">
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
-                <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Buka PDF
-                </Button>
-                <Button onClick={handleDownload} disabled={isGeneratingDownload} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download
-                </Button>
-              </div>
-            </div>
+                  <div className="border-t bg-white flex-shrink-0">
+                    <div className="flex gap-2 justify-center items-center max-w-sm mx-auto p-3">
+                      <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
+                        <FileText className="w-4 h-4 mr-2" />
+                        Buka PDF
+                      </Button>
+                      <Button onClick={() => resetTransform()} variant="outline" size="icon" aria-label="Reset View">
+                        <RefreshCw className="w-4 h-4" />
+                      </Button>
+                      <Button onClick={handleDownload} disabled={isGeneratingDownload} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
+                        <Download className="w-4 h-4 mr-2" />
+                        Download
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </TransformWrapper>
           </DialogContent>
         </Dialog>
       )}
