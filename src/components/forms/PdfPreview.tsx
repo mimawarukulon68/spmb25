@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,28 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
       }, 400); // beri jeda agar DOM siap
     }
     // eslint-disable-next-line
+  }, [isOpen, isMobile]);
+
+  // Handle viewport meta tag for mobile pinch-to-zoom control
+  useEffect(() => {
+    if (!isMobile) return;
+
+    const viewport = document.querySelector('meta[name="viewport"]');
+    if (!viewport) return;
+
+    const originalContent = viewport.getAttribute('content');
+
+    if (isOpen) {
+      // Prevent page zoom when modal is open to allow for element-specific zoom
+      viewport.setAttribute('content', `${originalContent}, user-scalable=no`);
+    }
+
+    // Cleanup function to restore viewport settings when component unmounts or modal closes
+    return () => {
+      if (originalContent) {
+        viewport.setAttribute('content', originalContent);
+      }
+    };
   }, [isOpen, isMobile]);
 
   const generatePreview = async () => {
