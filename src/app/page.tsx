@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Home as HomeIcon,
   Book,
@@ -16,15 +18,18 @@ import { cn } from '@/lib/utils';
 
 // Bottom Navbar Component
 const BottomNavbar = () => {
-  const [activeTab, setActiveTab] = useState('Beranda');
+  const router = useRouter();
+  const pathname = usePathname();
 
   const navItems = [
-    { name: 'Beranda', path: '#', icon: HomeIcon },
+    { name: 'Beranda', path: '/', icon: HomeIcon },
     { name: 'Panduan', path: '#', icon: Book },
-    { name: 'Formulir', path: '#', icon: FileSignature },
+    { name: 'Formulir', path: '/formulir', icon: FileSignature },
     { name: 'Hasil SPMB', path: '#', icon: ClipboardList },
     { name: 'Kontak', path: '#', icon: Phone },
   ];
+
+  const activeTab = navItems.find((item) => item.path === pathname)?.name || 'Beranda';
 
   const createRipple = (event: React.MouseEvent<HTMLButtonElement>) => {
     const button = event.currentTarget;
@@ -47,9 +52,11 @@ const BottomNavbar = () => {
   };
 
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>, name: string) => {
-    setActiveTab(name);
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>, path: string) => {
     createRipple(event);
+    if (path.startsWith('/')) {
+        router.push(path);
+    }
   };
 
   return (
@@ -61,7 +68,7 @@ const BottomNavbar = () => {
           return (
             <button
               key={item.name}
-              onClick={(e) => handleClick(e, item.name)}
+              onClick={(e) => handleClick(e, item.path)}
               className={cn(
                 'nav-item flex h-full cursor-pointer flex-col items-center justify-center gap-1 px-2 py-1 transition-colors duration-200',
                 isActive ? 'text-primary' : 'text-muted-foreground'
@@ -149,10 +156,11 @@ const Home = () => {
             {/* Action Buttons */}
             <div className="mt-2 flex flex-row gap-4 sm:gap-8">
               <Button
+                asChild
                 size="lg"
                 className="rounded-lg border-2 border-[hsl(45deg_85%_65%_/_70%)] bg-primary shadow-lg hover:scale-103 active:scale-98 transition-all duration-200 hover:shadow-xl"
               >
-                Daftar Sekarang
+                <Link href="/formulir">Daftar Sekarang</Link>
               </Button>
               <Button
                 variant="secondary"
