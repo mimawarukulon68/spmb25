@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Poppins', 'sans-serif'],
-        headline: ['Poppins', 'sans-serif'],
+        body: ['var(--font-poppins)', 'sans-serif'], // Updated to Poppins
+        headline: ['var(--font-poppins)', 'sans-serif'], // Updated to Poppins
         code: ['monospace'],
       },
       colors: {
@@ -71,6 +71,10 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
+      scale: {
+        103: '1.03',
+        98: '0.98',
+      },
       keyframes: {
         'accordion-down': {
           from: {
@@ -95,5 +99,10 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    function ({ addVariant }: { addVariant: any }) {
+      addVariant('aria-invalid', '&[aria-invalid="true"]');
+    },
+  ],
 } satisfies Config;
