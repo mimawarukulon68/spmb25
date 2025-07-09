@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 
 export default function FormulirPage() {
   return (
-    <div className="relative mx-auto min-h-screen max-w-3xl bg-background text-foreground">
+    <>
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 items-center">
           <Link href="/" className="flex items-center gap-2 text-sm font-medium text-primary hover:underline">
@@ -24,6 +24,6 @@ export default function FormulirPage() {
             <RegistrationForm />
         </div>
       </main>
-    </div>
+    </>
   );
 }

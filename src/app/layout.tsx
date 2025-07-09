@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google'; // Import Poppins
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { BottomNavbar } from '@/components/layout/bottom-navbar';
 
 // Setup fonts using next/font
 const poppins = Poppins({
@@ -24,7 +25,10 @@ export default function RootLayout({
     <html lang="en" className={`${poppins.variable}`}>
       <head />
       <body className="font-body antialiased">
-        {children}
+        <div className="relative mx-auto min-h-screen max-w-3xl bg-background text-foreground pb-[57px]">
+          {children}
+        </div>
+        <BottomNavbar />
         <Toaster />
       </body>
     </html>
