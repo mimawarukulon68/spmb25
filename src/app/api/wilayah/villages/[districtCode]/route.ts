@@ -12,7 +12,7 @@ export async function GET(
   request: Request,
   { params }: { params: { districtCode: string } }
 ) {
-  const districtCode = params.districtCode;
+  const { districtCode } = params;
   if (!districtCode) {
     return NextResponse.json({ error: 'District code is required' }, { status: 400 });
   }

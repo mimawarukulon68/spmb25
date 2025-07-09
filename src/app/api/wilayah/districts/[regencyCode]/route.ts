@@ -11,7 +11,7 @@ export async function GET(
   request: Request,
   { params }: { params: { regencyCode: string } }
 ) {
-  const regencyCode = params.regencyCode;
+  const { regencyCode } = params;
   if (!regencyCode) {
     return NextResponse.json({ error: 'Regency code is required' }, { status: 400 });
   }
