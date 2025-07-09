@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -152,18 +151,18 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
             style={{ height: "100dvh" }}
           >
             <DialogHeader className="p-3 border-b bg-white z-10 flex-shrink-0">
-              <div className="flex items-center justify-between">
-                <DialogTitle className="text-lg font-semibold">
-                  Pratinjau Formulir
+              <div className="relative flex items-center justify-center w-full">
+                <DialogTitle className="text-lg font-semibold text-center">
+                  Formulir SPMB - Folio
                 </DialogTitle>
-                <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+                <Button variant="ghost" size="sm" onClick={onClose} className="absolute right-0 h-8 w-8 p-0">
                   <X className="w-4 h-4" />
                 </Button>
               </div>
             </DialogHeader>
             
             <TransformWrapper
-              initialScale={1}
+              initialScale={0.5}
               minScale={0.2}
               maxScale={4}
               centerOnInit
@@ -187,7 +186,7 @@ export function PdfPreview({ isOpen, onClose, registration }: PdfPreviewProps) {
                     <div className="flex gap-2 justify-center items-center max-w-sm mx-auto p-3">
                       <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
                         <FileText className="w-4 h-4 mr-2" />
-                        Buka PDF
+                        Pratinjau
                       </Button>
                       <Button onClick={() => resetTransform()} variant="outline" size="icon" aria-label="Reset View">
                         <RefreshCw className="w-4 h-4" />
