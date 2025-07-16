@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm, type FieldPath, type FieldErrors, type FieldError } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, Send, UserRound, User as UserIcon, ShieldCheck, XIcon, CheckIcon, FileCheck2, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, SendHorizontal, UserRound, User as UserIcon, ShieldCheck, XIcon, CheckIcon, FileCheck2, Loader2 } from 'lucide-react';
 import {
   registrationSchema,
   type RegistrationFormData,
@@ -610,7 +610,7 @@ useEffect(() => {
           {currentStep === 5 && <Step5Review formData={form.getValues()} districts={districts} villages={villages}/>}
         </div>
 
-        <CardFooter className="flex justify-between mt-8">
+        <CardFooter className="flex justify-between p-2 mt-2">
           {currentStep > 1 ? (
             <Button type="button" variant="outline" onClick={() => processStep('prev')} disabled={form.formState.isSubmitting || isSubmittedSuccessfully} className="gap-0">
               <ArrowLeft className="h-4 w-4" /> Sebelumnya
@@ -638,7 +638,7 @@ useEffect(() => {
               ) : (
                 <>
                   Kirim Pendaftaran
-                  <Send className="h-4 w-4" />
+                  <SendHorizontal className="h-4 w-4" />
                 </>
               )}
             </Button>
