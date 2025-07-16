@@ -6,12 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { FileCheck2, FileSearch } from 'lucide-react';
 import type { RegistrationFormData } from '@/lib/schemas';
 import type { WilayahOption } from '../registration-form';
-import { PdfPreview } from '@/components/forms/PdfPreview';
+import { MobilePdfPreview } from '@/components/forms/MobilePdfPreview';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 
 interface Step5ReviewProps {
     formData: RegistrationFormData;
-    districts: WilayahOption[]; // Tetap diperlukan untuk PdfPreview
-    villages: WilayahOption[]; // Tetap diperlukan untuk PdfPreview
+    districts: WilayahOption[]; 
+    villages: WilayahOption[]; 
 }
 
 export const Step5Review: React.FC<Step5ReviewProps> = ({
@@ -20,14 +22,12 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
     villages
 }: Step5ReviewProps) => {
     const [isPdfPreviewOpen, setIsPdfPreviewOpen] = React.useState(false);
+    const isMobile = useIsMobile();
     
-    // Fungsi ini dipindahkan dari tombol ke sini agar komponen tetap memiliki data yang dibutuhkan
     const getRegistrationDataForPreview = () => {
-        // Map address codes to names
         const selectedDistrict = districts.find(d => d.value === formData.siswa.kecamatan);
         const selectedVillage = villages.find(v => v.value === formData.siswa.desaKelurahan);
 
-        // Buat salinan data untuk diproses
         const dataForPreview = JSON.parse(JSON.stringify(formData));
 
         if (selectedDistrict) {
@@ -37,7 +37,6 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
             dataForPreview.siswa.desaKelurahanLabel = selectedVillage.label;
         }
 
-        // Tambahkan label lain yang mungkin dibutuhkan di FormulirF4
         dataForPreview.siswa.provinsiLabel = "Jawa Timur";
         dataForPreview.siswa.kabupatenLabel = "KAB. LAMONGAN";
 
@@ -70,17 +69,19 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
                 </CardDescription>
             </CardHeader>
             <CardContent className="pt-8 flex justify-center items-center">
-                 <Button type="button" onClick={() => setIsPdfPreviewOpen(true)}>
+                 <Button type="button" onClick={() => isMobile && setIsPdfPreviewOpen(true)}>
                     <FileSearch className="mr-2 h-4 w-4" />
                     Lihat Pratinjau Formulir
                 </Button>
             </CardContent>
 
-             <PdfPreview
-                isOpen={isPdfPreviewOpen}
-                onClose={() => setIsPdfPreviewOpen(false)}
-                registration={getRegistrationDataForPreview()}
-            />
+             {isMobile && (
+                 <MobilePdfPreview
+                    isOpen={isPdfPreviewOpen}
+                    onClose={() => setIsPdfPreviewOpen(false)}
+                    registration={getRegistrationDataForPreview()}
+                />
+             )}
         </Card>
     );
 };
