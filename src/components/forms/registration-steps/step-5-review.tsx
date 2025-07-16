@@ -64,9 +64,9 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
         <Card className="w-full shadow-lg">
             <CardHeader className="items-center bg-muted/50">
                 <FileCheck2 className="w-8 h-8 mb-2 text-primary" />
-                <CardTitle className="font-headline text-xl text-center">Review & Kirim Pendaftaran</CardTitle>
+                <CardTitle className="font-headline text-xl text-center">Review Akhir & Pratinjau Cetak</CardTitle>
                 <CardDescription className="text-center pt-1">
-                    Pastikan semua data yang Anda masukkan sudah benar sebelum mengirim.
+                    Pastikan semua data sudah benar dengan memeriksa pratinjau. Jika sudah yakin, Anda dapat melanjutkan untuk mengirim pendaftaran.
                 </CardDescription>
             </CardHeader>
             <CardContent className="pt-8 flex justify-center items-center">
