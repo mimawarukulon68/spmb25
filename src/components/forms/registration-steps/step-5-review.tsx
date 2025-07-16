@@ -6,7 +6,7 @@ import { id as localeID } from 'date-fns/locale/id';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { FileCheck2 } from 'lucide-react';
+import { FileCheck2, FileSearch } from 'lucide-react';
 import type { RegistrationFormData, ModaTransportasiType } from '@/lib/schemas';
 import { modaTransportasiOptions } from '@/lib/schemas';
 import type { WilayahOption } from '../registration-form';
@@ -158,77 +158,12 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
         );
     };
 
-    // --- MAPPING LABEL WILAYAH DAN FULLADDRESS ---
-    const desaLabel = villages.find(v => v.value === formData.siswa.desaKelurahan)?.label || formData.siswa.desaKelurahan;
-    const kecamatanLabel = districts.find(d => d.value === formData.siswa.kecamatan)?.label || formData.siswa.kecamatan;
-    const kabupatenLabel = formData.siswa.kabupaten || "Kab. Lamongan";
-    const provinsiLabel = formData.siswa.provinsi || "Jawa Timur";
-    const fullAddress = React.useMemo(() => {
-        const parts: string[] = [];
-        if (formData.siswa.alamatJalan) parts.push(formData.siswa.alamatJalan);
-        if (formData.siswa.dusun) parts.push(`Dsn. ${formData.siswa.dusun}`);
-        if (formData.siswa.rtRw && formData.siswa.rtRw.replace(/\D/g, '').length > 0) parts.push(`RT/RW ${formData.siswa.rtRw}`);
-        if (desaLabel) parts.push(`Ds/Kel. ${desaLabel}`);
-        if (kecamatanLabel) parts.push(`${kecamatanLabel}`);
-        if (kabupatenLabel) parts.push(kabupatenLabel);
-        if (provinsiLabel) parts.push(provinsiLabel);
-        if (formData.siswa.kodePos) parts.push(formData.siswa.kodePos);
-        return parts.join(', ');
-    }, [formData.siswa, villages, districts]);
-
-    // --- MAPPING FIELD LAINNYA (untuk ayah, ibu, wali) ---
-    function mapFieldLainnya(data: any, section: 'ayah'|'ibu'|'wali') {
-      const result = { ...data };
-      if (result.pendidikan === 'Lainnya') result.pendidikan = `Lainnya: ${result.pendidikanLainnya || ''}`;
-      if (result.pekerjaan === 'Lainnya') result.pekerjaan = `Lainnya: ${result.pekerjaanLainnya || ''}`;
-      if (section === 'wali' && result.hubungan === 'Lainnya (tuliskan)') result.hubungan = `Lainnya: ${result.hubunganLainnya || ''}`;
-      return result;
-    }
-    // --- MAPPING MODA TRANSPORTASI ---
-    function mapModaTransportasi(arr: string[], lainnyaText: string) {
-      return arr.map(id => {
-        const opt = modaTransportasiOptions.find(opt => opt.id === id);
-        if (id === 'lainnya') return `Lainnya: ${lainnyaText || ''}`;
-        return opt ? opt.label : id;
-      });
-    }
-
-    // --- BENTUKKAN REGISTRATION UNTUK FORMULIRF4 ---
-    const registration = React.useMemo(() => {
-      return {
-        ...formData,
-        siswa: {
-          ...formData.siswa,
-          desaKelurahanLabel: desaLabel,
-          kecamatanLabel: kecamatanLabel,
-          kabupatenLabel: kabupatenLabel,
-          provinsiLabel: provinsiLabel,
-          fullAddress,
-          modaTransportasiLabel: mapModaTransportasi(formData.siswa.modaTransportasi || [], formData.siswa.modaTransportasiLainnya || '').join(', '),
-        },
-        ayah: mapFieldLainnya(formData.ayah, 'ayah'),
-        ibu: mapFieldLainnya(formData.ibu, 'ibu'),
-        wali: mapFieldLainnya(formData.wali, 'wali'),
-      };
-    }, [formData, desaLabel, kecamatanLabel, kabupatenLabel, provinsiLabel, fullAddress, villages, districts]);
-
     const [isPdfPreviewOpen, setIsPdfPreviewOpen] = React.useState(false);
-    const isMobile = useIsMobile();
-
-    const handlePreview = async () => {
-        if (isMobile) {
-            setIsPdfPreviewOpen(true);
-        } else {
-            // Pastikan elemen preview sudah ada di DOM
-            const element = document.getElementById('pdf-preview-html');
-            if (element) {
-                const blob = await generatePDF(element, 'FormulirF4.pdf');
-                const url = URL.createObjectURL(blob);
-                window.open(url, '_blank');
-            }
-        }
+    
+    const handlePreview = () => {
+        setIsPdfPreviewOpen(true);
     };
-
+    
     return (
         <Card className="w-full shadow-lg">
             <CardHeader className="items-center bg-muted/50">
@@ -265,13 +200,15 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
 
                 <div className="mt-8 flex justify-center">
                     <Button type="button" onClick={handlePreview}>
-                        🖨️ Lihat Pratinjau Cetak
+                        <FileSearch className="mr-2 h-4 w-4" />
+                        Lihat Pratinjau Formulir
                     </Button>
                 </div>
+                
                 <PdfPreview
                     isOpen={isPdfPreviewOpen}
                     onClose={() => setIsPdfPreviewOpen(false)}
-                    registration={registration}
+                    registration={formData}
                 />
             </CardContent>
         </Card>
