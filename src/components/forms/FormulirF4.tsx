@@ -8,7 +8,7 @@ interface FormulirF4Props {
 
 export function FormulirF4({ registration }: FormulirF4Props) {
   const formatDate = (dateString: string) => {
-    if (!dateString) return "-";
+    if (!dateString) return "";
     const parsedDate = parse(dateString, "dd/MM/yyyy", new Date());
     if (isValid(parsedDate)) {
         return format(parsedDate, "dd MMMM yyyy", { locale: id });
@@ -26,7 +26,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
     const tempat = registration.siswa.tempatLahir;
     const tanggal = registration.siswa.tanggalLahir;
 
-    if (!tempat && !tanggal) return "-";
+    if (!tempat && !tanggal) return "";
     
     const parts: string[] = [];
     if (tempat) parts.push(tempat);
@@ -52,7 +52,8 @@ export function FormulirF4({ registration }: FormulirF4Props) {
   };
 
   const getNomorTelepon = (nomor: string | undefined | null) => {
-    return nomor && nomor.trim() ? nomor : "-";
+    if (!nomor || !nomor.trim()) return "";
+    return nomor;
   };
 
   return (
@@ -128,7 +129,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
               <tr>
                 <td className="align-top w-[30%] py-0.5">Tempat, Tanggal Lahir</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{getTempatTanggalLahir()}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{getTempatTanggalLahir() || '-'}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Agama</td>
@@ -153,7 +154,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
               <tr>
                 <td className="align-top w-[30%] py-0.5">Alamat Lengkap</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{getFullAddress()}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{getFullAddress() || '-'}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Moda Transportasi</td>
@@ -220,7 +221,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                     {getNomorTelepon(registration.ayah.nomorTelepon)}
+                     {getNomorTelepon(registration.ayah.nomorTelepon) || '-'}
                   </td>
                 </tr>
               </tbody>
@@ -281,7 +282,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {getNomorTelepon(registration.ibu.nomorTelepon)}
+                    {getNomorTelepon(registration.ibu.nomorTelepon) || '-'}
                   </td>
                 </tr>
               </tbody>
@@ -342,7 +343,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{getNomorTelepon(registration.wali.nomorTelepon)}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{getNomorTelepon(registration.wali.nomorTelepon) || '-'}</td>
                 </tr>
               </tbody>
             </table>

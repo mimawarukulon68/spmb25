@@ -113,6 +113,7 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                                         setNikIsFocused(false);
                                     }}
                                     inputRef={field.ref}
+                                    disabled={isDeceased}
                                 />
                             </FormControl>
                             <FormMessage />
@@ -126,7 +127,7 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                         <FormItem>
                             <FormLabel>Tahun Lahir {isDeceased ? '(Opsional)' : '*'}</FormLabel>
                             <FormControl>
-                                <Input type="number" placeholder="Contoh: 1980" {...field} value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""} onChange={e => field.onChange(e.target.value === '' ? undefined : parseInt(e.target.value, 10))} />
+                                <Input type="number" placeholder="Contoh: 1980" {...field} value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""} onChange={e => field.onChange(e.target.value === '' ? undefined : parseInt(e.target.value, 10))} disabled={isDeceased} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -138,19 +139,19 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Pendidikan Terakhir {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih pendidikan" /></SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    {pendidikanOptionsList.map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+                                    {pendidikanOptionsList.filter(opt => opt !== '-').map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
-                {watch('ayah.pendidikan') === 'Lainnya' && (
+                {watch('ayah.pendidikan') === 'Lainnya' && !isDeceased && (
                     <FormField
                         control={control}
                         name="ayah.pendidikanLainnya"
@@ -171,19 +172,19 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Pekerjaan Utama {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih pekerjaan" /></SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    {pekerjaanOptionsList.map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+                                    {pekerjaanOptionsList.filter(opt => isDeceased ? true : opt !== '-').map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
-                {watch('ayah.pekerjaan') === 'Lainnya' && (
+                {watch('ayah.pekerjaan') === 'Lainnya' && !isDeceased && (
                     <FormField
                         control={control}
                         name="ayah.pekerjaanLainnya"
@@ -204,12 +205,12 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Penghasilan Bulanan {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih penghasilan" /></SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    {penghasilanOptionsList.map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+                                    {penghasilanOptionsList.filter(opt => isDeceased ? true : opt !== '-').map(option => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <FormMessage />

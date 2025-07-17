@@ -181,43 +181,41 @@ export function RegistrationForm() {
 
   useEffect(() => {
     if (isAyahDeceased) {
-        form.setValue('pendidikan', undefined, { shouldValidate: false });
-        form.setValue('pekerjaan', '-', { shouldValidate: true });
-        form.setValue('penghasilan', '-', { shouldValidate: true });
+        form.setValue('ayah.pekerjaan', '-', { shouldValidate: true });
+        form.setValue('ayah.penghasilan', '-', { shouldValidate: true });
+        form.setValue('ayah.pendidikan', undefined, { shouldValidate: true });
         form.setValue('ayah.nik', '', { shouldValidate: true });
         form.setValue('ayah.tahunLahir', undefined, { shouldValidate: true });
-        form.setValue('ayah.pendidikan', undefined, { shouldValidate: true });
         form.setValue('ayah.pendidikanLainnya', '', { shouldValidate: true });
         form.setValue('ayah.pekerjaanLainnya', '', { shouldValidate: true });
         form.setValue('ayah.nomorTelepon', '', { shouldValidate: true });
     } else {
-        const fieldsToReset: (keyof RegistrationFormData['ayah'])[] = ['pekerjaan', 'penghasilan'];
-        fieldsToReset.forEach(field => {
-            if (form.getValues(`ayah.${field}`) === '-') {
-                form.setValue(`ayah.${field}`, undefined);
-            }
-        });
+        if (form.getValues('ayah.pekerjaan') === '-') {
+            form.setValue('ayah.pekerjaan', undefined, { shouldValidate: true });
+        }
+        if (form.getValues('ayah.penghasilan') === '-') {
+            form.setValue('ayah.penghasilan', undefined, { shouldValidate: true });
+        }
     }
   }, [isAyahDeceased, form]);
 
   useEffect(() => {
       if (isIbuDeceased) {
-        form.setValue('pendidikan', undefined, { shouldValidate: false });
-        form.setValue('pekerjaan', '-', { shouldValidate: true });
-        form.setValue('penghasilan', '-', { shouldValidate: true });
+        form.setValue('ibu.pekerjaan', '-', { shouldValidate: true });
+        form.setValue('ibu.penghasilan', '-', { shouldValidate: true });
+        form.setValue('ibu.pendidikan', undefined, { shouldValidate: true });
         form.setValue('ibu.nik', '', { shouldValidate: true });
         form.setValue('ibu.tahunLahir', undefined, { shouldValidate: true });
-        form.setValue('ibu.pendidikan', undefined, { shouldValidate: true });
         form.setValue('ibu.pendidikanLainnya', '', { shouldValidate: true });
         form.setValue('ibu.pekerjaanLainnya', '', { shouldValidate: true });
         form.setValue('ibu.nomorTelepon', '', { shouldValidate: true });
       } else {
-          const fieldsToReset: (keyof RegistrationFormData['ibu'])[] = ['pekerjaan', 'penghasilan'];
-          fieldsToReset.forEach(field => {
-              if (form.getValues(`ibu.${field}`) === '-') {
-                  form.setValue(`ibu.${field}`, undefined);
-              }
-          });
+        if (form.getValues('ibu.pekerjaan') === '-') {
+            form.setValue('ibu.pekerjaan', undefined, { shouldValidate: true });
+        }
+        if (form.getValues('ibu.penghasilan') === '-') {
+            form.setValue('ibu.penghasilan', undefined, { shouldValidate: true });
+        }
       }
   }, [isIbuDeceased, form]);
 
