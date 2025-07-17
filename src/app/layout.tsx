@@ -25,7 +25,7 @@ export default function RootLayout({
     <html lang="en" className={`${poppins.variable}`}>
       <head />
       <body className="font-body antialiased">
-        <div className="mx-auto min-h-screen max-w-3xl bg-background text-foreground pb-[57px]">
+        <div className="mx-auto min-h-screen max-w-3xl bg-background text-foreground pb-[57px] flex flex-col">
           {children}
         </div>
         <BottomNavbar />
