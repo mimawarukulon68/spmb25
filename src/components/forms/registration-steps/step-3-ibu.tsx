@@ -113,7 +113,6 @@ export const Step3Ibu: React.FC<Step3IbuProps> = ({
                                         setNikIsFocused(false);
                                     }}
                                     inputRef={field.ref}
-                                    disabled={isDeceased}
                                 />
                             </FormControl>
                             <FormMessage />
@@ -127,7 +126,7 @@ export const Step3Ibu: React.FC<Step3IbuProps> = ({
                         <FormItem>
                             <FormLabel>Tahun Lahir {isDeceased ? '(Opsional)' : '*'}</FormLabel>
                             <FormControl>
-                                <Input type="number" placeholder="Contoh: 1980" {...field} value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""} onChange={e => field.onChange(e.target.value === '' ? undefined : parseInt(e.target.value, 10))} disabled={isDeceased}/>
+                                <Input type="number" placeholder="Contoh: 1980" {...field} value={typeof field.value === "number" || typeof field.value === "string" ? field.value : ""} onChange={e => field.onChange(e.target.value === '' ? undefined : parseInt(e.target.value, 10))} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -139,7 +138,7 @@ export const Step3Ibu: React.FC<Step3IbuProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Pendidikan Terakhir {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih pendidikan" /></SelectTrigger>
                                 </FormControl>
@@ -172,7 +171,7 @@ export const Step3Ibu: React.FC<Step3IbuProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Pekerjaan Utama {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih pekerjaan" /></SelectTrigger>
                                 </FormControl>
@@ -205,7 +204,7 @@ export const Step3Ibu: React.FC<Step3IbuProps> = ({
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Penghasilan Bulanan {isDeceased ? '(Opsional)' : '*'}</FormLabel>
-                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange} disabled={isDeceased}>
+                            <Select {...field} value={typeof field.value === "string" ? field.value : ""} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger><SelectValue placeholder="Pilih penghasilan" /></SelectTrigger>
                                 </FormControl>
