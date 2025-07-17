@@ -7,6 +7,7 @@ import { FileCheck2, FileSearch } from 'lucide-react';
 import type { RegistrationFormData } from '@/lib/schemas';
 import type { WilayahOption } from '../registration-form';
 import { MobilePdfPreview } from '@/components/forms/MobilePdfPreview';
+import { DesktopPdfPreview } from '@/components/forms/DesktopPdfPreview';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 
@@ -69,14 +70,20 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
                 </CardDescription>
             </CardHeader>
             <CardContent className="pt-8 flex justify-center items-center">
-                 <Button type="button" onClick={() => isMobile && setIsPdfPreviewOpen(true)}>
+                 <Button type="button" onClick={() => setIsPdfPreviewOpen(true)}>
                     <FileSearch className="mr-2 h-4 w-4" />
                     Lihat Pratinjau Formulir
                 </Button>
             </CardContent>
 
-             {isMobile && (
+             {isMobile ? (
                  <MobilePdfPreview
+                    isOpen={isPdfPreviewOpen}
+                    onClose={() => setIsPdfPreviewOpen(false)}
+                    registration={getRegistrationDataForPreview()}
+                />
+             ) : (
+                <DesktopPdfPreview
                     isOpen={isPdfPreviewOpen}
                     onClose={() => setIsPdfPreviewOpen(false)}
                     registration={getRegistrationDataForPreview()}
