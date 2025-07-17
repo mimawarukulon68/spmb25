@@ -613,7 +613,7 @@ export function RegistrationForm() {
           {currentStep === 2 && <Step2Ayah control={form.control} watch={form.watch} formState={form.formState} getFieldError={getFieldError} nikIsFocused={ayahNikIsFocused} setNikIsFocused={setAyahNikIsFocused} nikValue={ayahNikValue ?? ''} />}
           {currentStep === 3 && <Step3Ibu control={form.control} watch={form.watch} formState={form.formState} getFieldError={getFieldError} nikIsFocused={ibuNikIsFocused} setNikIsFocused={setIbuNikIsFocused} nikValue={ibuNikValue ?? ''} />}
           {currentStep === 4 && <Step4Wali control={form.control} watch={form.watch} formState={form.formState} getFieldError={getFieldError} isWaliRequired={isWaliRequired} nikIsFocused={waliNikIsFocused} setNikIsFocused={setWaliNikIsFocused} nikValue={waliNikValue ?? ''} isAyahDeceased={isAyahDeceased} isIbuDeceased={isIbuDeceased} />}
-          {currentStep === 5 && <Step5Review formData={form.getValues()} districts={districts} villages={villages}/>}
+          {currentStep === 5 && <Step5Review formData={form.getValues()} districts={districts} villages={villages} isDirty={form.formState.isDirty} />}
         </div>
 
         <CardFooter className="flex justify-between p-2 mt-2">

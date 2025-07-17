@@ -22,7 +22,7 @@ const Home = () => {
             src={heroBackgroundUrl}
             alt="Hero Background"
             fill
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, 768px"
             className="rounded-br-[56px] sm:rounded-br-[100px] object-cover"
             data-ai-hint="school children"
             priority

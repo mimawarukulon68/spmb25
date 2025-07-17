@@ -2,15 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-poppins), Arial, Helvetica, sans-serif; /* Changed to use Poppins variable */
-}
-
 @layer base {
   :root {
     --background: 0 0% 96%; /* Light gray background */
@@ -48,56 +39,38 @@ body {
 
     /* Custom SPMB Colors */
     --hero-bg: linear-gradient(hsla(140, 60%, 25%, 0.08) 0%, hsla(140, 60%, 25%, 0.56) 50%, hsla(140, 60%, 25%, 0.8) 100%);
-    --text-muted: 0 0% 45%;
-    --islamic-green: 140 60% 25%;
-    --islamic-gold: 45 85% 55%;
     
-    /* Shadows */
-    --shadow-card: 0 3px 4px 0 rgba(0, 0, 0, 0.25);
-    --shadow-button: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    /* Shadows - Refactored to use HSL variables for consistency */
+    --shadow-card: 0 3px 4px 0 hsl(var(--foreground) / 0.15);
+    --shadow-button: 0 10px 15px -3px hsl(var(--foreground) / 0.1), 0 4px 6px -4px hsl(var(--foreground) / 0.1);
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
-
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
-
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
-
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
@@ -110,14 +83,10 @@ body {
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border;
-  }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
   }
 }
 
@@ -135,9 +104,11 @@ body {
   }
 }
 
-@keyframes ripple-animation {
-  to {
-    transform: scale(4);
-    opacity: 0;
+@layer utilities {
+  @keyframes ripple-animation {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
   }
 }

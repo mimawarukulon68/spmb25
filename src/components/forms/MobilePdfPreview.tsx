@@ -1,76 +1,91 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription, // Only this line is added to the import
+  DialogDescription,
 } from '@/components/ui/dialog';
-import {
-  Download,
-  X,
-  FileText,
-  RefreshCw,
-} from 'lucide-react';
+import { Download, X, FileText, RefreshCw } from 'lucide-react';
 import type { RegistrationFormData } from '@/lib/schemas';
 import { FormulirF4 } from '@/components/forms/FormulirF4';
 import { generatePDF } from '@/lib/pdf-generator';
 import { useToast } from '@/hooks/use-toast';
-import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 
 interface MobilePdfPreviewProps {
   isOpen: boolean;
   onClose: () => void;
   registration: RegistrationFormData;
+  isDirty: boolean;
 }
 
-export function MobilePdfPreview({ isOpen, onClose, registration }: MobilePdfPreviewProps) {
+export function MobilePdfPreview({ isOpen, onClose, registration, isDirty }: MobilePdfPreviewProps) {
   const { toast } = useToast();
-  const pdfPreviewId = 'pdf-preview-html';
-  const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
-  
-  // Prevent page zoom on mobile when modal is open
-  useEffect(() => {
-    if (isOpen) {
-      const viewport = document.querySelector('meta[name="viewport"]');
-      if (viewport) {
-        const originalContent = viewport.getAttribute('content');
-        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=no');
-
-        return () => {
-          if (originalContent) {
-            viewport.setAttribute('content', originalContent);
-          }
-        };
-      }
-    }
-  }, [isOpen]);
-
-
-  const getPreviewElement = () => {
-    return document.getElementById(pdfPreviewId);
-  };
+  const pdfPreviewId = 'pdf-preview-html-mobile';
+  const [isGenerating, setIsGenerating] = useState(false);
+  const transformWrapperRef = useRef<ReactZoomPanPinchRef>(null);
 
   const fileName = `Formulir_SPMB_${registration.siswa.namaLengkap}.pdf`;
 
-  const handleDownload = async () => {
-    const element = getPreviewElement();
+  /**
+   * Prevents the whole page from zooming when the user pinches inside the dialog on a mobile device.
+   * This is a crucial UX fix for mobile.
+   */
+  useEffect(() => {
+    if (isOpen) {
+      const viewport = document.querySelector('meta[name="viewport"]');
+      const originalContent = viewport?.getAttribute('content');
+      
+      if (viewport) {
+        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=no');
+      }
+
+      return () => {
+        if (viewport && originalContent) {
+          viewport.setAttribute('content', originalContent);
+        }
+      };
+    }
+  }, [isOpen]);
+
+  /**
+   * Helper function to get the preview element and generate a PDF blob.
+   * This avoids code duplication in download and new tab functions.
+   */
+  const createPdfBlob = async (): Promise<Blob | null> => {
+    const element = document.getElementById(pdfPreviewId);
     if (!element) {
       toast({
-        title: "Gagal",
-        description: "Preview tidak ditemukan",
-        variant: "destructive",
+        title: 'Gagal',
+        description: 'Elemen pratinjau PDF tidak ditemukan.',
+        variant: 'destructive',
       });
-      return;
+      return null;
     }
-    setIsGeneratingDownload(true);
+
     try {
-      const blob = await generatePDF(element, fileName);
+      return await generatePDF(element, fileName);
+    } catch (error) {
+      console.error('Error generating PDF blob:', error);
+      toast({
+        title: 'Gagal Membuat PDF',
+        description: 'Terjadi kesalahan saat membuat file PDF.',
+        variant: 'destructive',
+      });
+      return null;
+    }
+  };
+
+  const handleDownload = async () => {
+    setIsGenerating(true);
+    const blob = await createPdfBlob();
+    if (blob) {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = url;
       a.download = fileName;
       document.body.appendChild(a);
@@ -78,72 +93,46 @@ export function MobilePdfPreview({ isOpen, onClose, registration }: MobilePdfPre
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast({
-        title: "PDF berhasil diunduh",
-        description: "File telah disimpan ke perangkat Anda",
+        title: 'PDF Berhasil Diunduh',
+        description: 'File telah disimpan ke perangkat Anda.',
       });
-    } catch (error) {
-      toast({
-        title: "Gagal mengunduh PDF",
-        description: "Terjadi kesalahan saat mengunduh PDF",
-        variant: "destructive",
-      });
-    } finally {
-      setIsGeneratingDownload(false);
     }
+    setIsGenerating(false);
   };
 
   const openPdfInNewTab = async () => {
-    const element = getPreviewElement();
-    if (!element) {
-      toast({
-        title: "Gagal",
-        description: "Preview tidak ditemukan",
-        variant: "destructive",
-      });
-      return;
-    }
-    setIsGeneratingDownload(true);
-    try {
-      const blob = await generatePDF(element, fileName);
+    setIsGenerating(true);
+    const blob = await createPdfBlob();
+    if (blob) {
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      window.open(url, '_blank');
       toast({
-        title: "PDF dibuka di tab baru",
-        description: "Gunakan menu browser untuk download atau print",
+        title: 'PDF Dibuka di Tab Baru',
+        description: 'Gunakan menu browser untuk download atau print.',
       });
-    } catch (error) {
-      toast({
-        title: "Gagal membuka PDF",
-        description: "Terjadi kesalahan saat membuka PDF",
-        variant: "destructive",
-      });
-    } finally {
-      setIsGeneratingDownload(false);
     }
+    setIsGenerating(false);
   };
-
 
   return (
     <>
-      {/* Hidden element for PDF generation */}
-      <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
+      {/* Hidden element for PDF generation. Placed outside for consistent rendering. */}
+      <div style={{ position: 'absolute', left: '-9999px', top: 0 }}>
         <div id={pdfPreviewId}>
-          <FormulirF4 registration={registration} />
+          <FormulirF4 registration={registration} isDirty={isDirty} />
         </div>
       </div>
-      
-      {/* Mobile Modal */}
+
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent
           className="max-w-full w-full h-screen p-0 gap-0 m-0 rounded-none flex flex-col"
-          style={{ height: "100dvh" }}
+          style={{ height: '100dvh' }}
         >
           <DialogHeader className="p-3 border-b bg-white z-10 flex-shrink-0">
             <div className="relative flex items-center justify-center w-full">
               <DialogTitle className="text-lg font-semibold text-center">
                 Formulir SPMB - Folio
               </DialogTitle>
-              {/* Only these 3 lines are added */}
               <DialogDescription className="sr-only">
                 Pratinjau formulir pendaftaran dalam format PDF untuk perangkat mobile.
               </DialogDescription>
@@ -152,8 +141,9 @@ export function MobilePdfPreview({ isOpen, onClose, registration }: MobilePdfPre
               </Button>
             </div>
           </DialogHeader>
-          
+
           <TransformWrapper
+            ref={transformWrapperRef}
             initialScale={0.5}
             minScale={0.2}
             maxScale={4}
@@ -161,36 +151,37 @@ export function MobilePdfPreview({ isOpen, onClose, registration }: MobilePdfPre
             limitToBounds
             doubleClick={{ disabled: true }}
           >
-            {({ resetTransform, ...rest }) => (
-              <>
-                <div className="flex-1 overflow-hidden bg-gray-100">
-                  <TransformComponent
-                    wrapperStyle={{ width: "100%", height: "100%" }}
-                    contentStyle={{ width: "fit-content", margin: "auto" }}
-                  >
-                    <div className="bg-white shadow-lg" style={{width: '210mm', minHeight: '330mm'}}>
-                      <FormulirF4 registration={registration} />
-                    </div>
-                  </TransformComponent>
+            <div className="flex-1 overflow-hidden bg-gray-100">
+              <TransformComponent
+                wrapperStyle={{ width: '100%', height: '100%' }}
+                contentStyle={{ width: 'fit-content', margin: 'auto' }}
+              >
+                <div className="bg-white shadow-lg" style={{ width: '210mm', minHeight: '330mm' }}>
+                  <FormulirF4 registration={registration} isDirty={isDirty} />
                 </div>
+              </TransformComponent>
+            </div>
 
-                <div className="border-t bg-white flex-shrink-0">
-                  <div className="flex gap-2 justify-center items-center max-w-sm mx-auto p-3">
-                    <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
-                      <FileText className="w-4 h-4 mr-2" />
-                      Pratinjau
-                    </Button>
-                    <Button onClick={() => resetTransform()} variant="outline" size="icon" aria-label="Reset View">
-                      <RefreshCw className="w-4 h-4" />
-                    </Button>
-                    <Button onClick={handleDownload} disabled={isGeneratingDownload} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
+            <div className="border-t bg-white flex-shrink-0">
+              <div className="flex gap-2 justify-center items-center max-w-sm mx-auto p-3">
+                <Button onClick={openPdfInNewTab} disabled={isGenerating} variant="outline" className="flex-1" size="sm">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Pratinjau
+                </Button>
+                <Button 
+                  onClick={() => transformWrapperRef.current?.resetTransform()} 
+                  variant="outline" 
+                  size="icon" 
+                  aria-label="Reset View"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+                <Button onClick={handleDownload} disabled={isGenerating} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
+                  <Download className="w-4 h-4 mr-2" />
+                  Download
+                </Button>
+              </div>
+            </div>
           </TransformWrapper>
         </DialogContent>
       </Dialog>

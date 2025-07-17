@@ -3,17 +3,31 @@ import { format, parse, isValid } from 'date-fns';
 import { id } from 'date-fns/locale';
 
 interface FormulirF4Props {
-  registration: any; // Gunakan 'any' atau sesuaikan dengan struktur data yang dipakai di project Anda
+  registration: any; 
+  isDirty: boolean;
 }
 
-export function FormulirF4({ registration }: FormulirF4Props) {
+export function FormulirF4({ registration, isDirty }: FormulirF4Props) {
+  
+  /**
+   * Formats a display value based on whether the form has been interacted with.
+   * - If the form is "dirty" (user has typed), empty optional fields show "-".
+   * - If the form is "pristine" (untouched), empty fields show as blank.
+   * @param value The value of the field.
+   * @returns The formatted value string.
+   */
+  const formatOptionalField = (value: string | undefined | null): string => {
+    const hasValue = value && String(value).trim() !== '';
+    if (hasValue) {
+      return String(value);
+    }
+    return isDirty ? '-' : '';
+  };
+
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     const parsedDate = parse(dateString, "dd/MM/yyyy", new Date());
-    if (isValid(parsedDate)) {
-        return format(parsedDate, "dd MMMM yyyy", { locale: id });
-    }
-    return dateString; // fallback to original string if parsing fails
+    return isValid(parsedDate) ? format(parsedDate, "dd MMMM yyyy", { locale: id }) : dateString;
   };
 
   const currentDate = new Date().toLocaleDateString("id-ID", {
@@ -25,8 +39,8 @@ export function FormulirF4({ registration }: FormulirF4Props) {
   const getTempatTanggalLahir = () => {
     const tempat = registration.siswa.tempatLahir;
     const tanggal = registration.siswa.tanggalLahir;
-
-    if (!tempat && !tanggal) return "";
+    
+    if (!tempat && !tanggal) return isDirty ? '-' : '';
     
     const parts: string[] = [];
     if (tempat) parts.push(tempat);
@@ -35,8 +49,6 @@ export function FormulirF4({ registration }: FormulirF4Props) {
     return parts.join(", ");
   };
 
-
-  // Helper untuk alamat lengkap (fullAddress)
   const getFullAddress = () => {
     const s = registration.siswa;
     const parts: string[] = [];
@@ -48,12 +60,9 @@ export function FormulirF4({ registration }: FormulirF4Props) {
     if (s.kabupatenLabel) parts.push(s.kabupatenLabel);
     if (s.provinsiLabel) parts.push(s.provinsiLabel);
     if (s.kodePos) parts.push(s.kodePos);
-    return parts.join(", ");
-  };
-
-  const getNomorTelepon = (nomor: string | undefined | null) => {
-    if (!nomor || !nomor.trim()) return "";
-    return nomor;
+    
+    const fullAddress = parts.join(", ");
+    return fullAddress.trim() === '' ? (isDirty ? '-' : '') : fullAddress;
   };
 
   return (
@@ -104,62 +113,62 @@ export function FormulirF4({ registration }: FormulirF4Props) {
               <tr>
                 <td className="align-top w-[30%] py-0.5">Nama Lengkap</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.namaLengkap}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.namaLengkap)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Nama Panggilan</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.namaPanggilan}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.namaPanggilan)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Jenis Kelamin</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.jenisKelamin}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.jenisKelamin)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">NISN</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.nisn}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.nisn)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">NIK Siswa</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.nikSiswa}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.nikSiswa)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Tempat, Tanggal Lahir</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{getTempatTanggalLahir() || '-'}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{getTempatTanggalLahir()}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Agama</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.agama}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.agama)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Anak Ke-</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.anakKe}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.anakKe)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Jumlah Saudara Kandung</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.jumlahSaudaraKandung}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.jumlahSaudaraKandung)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Tempat Tinggal</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.tempatTinggal}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.tempatTinggal)}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Alamat Lengkap</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{getFullAddress() || '-'}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{getFullAddress()}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Moda Transportasi</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.modaTransportasiLabel || (Array.isArray(registration.siswa.modaTransportasi) ? registration.siswa.modaTransportasi.join(', ') : '-')}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.siswa.modaTransportasiLabel)}</td>
               </tr>
             </tbody>
           </table>
@@ -178,7 +187,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nama</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.nama}
+                    {formatOptionalField(registration.ayah.nama)}
                     {registration.ayah.isDeceased ? " (Alm.)" : ""}
                   </td>
                 </tr>
@@ -186,42 +195,42 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">NIK</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.nik}
+                    {formatOptionalField(registration.ayah.nik)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Tahun Lahir</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.tahunLahir}
+                    {formatOptionalField(registration.ayah.tahunLahir)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pendidikan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.pendidikan}
+                    {formatOptionalField(registration.ayah.pendidikan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pekerjaan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.pekerjaan}
+                    {formatOptionalField(registration.ayah.pekerjaan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Penghasilan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.penghasilan}
+                    {formatOptionalField(registration.ayah.penghasilan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                     {getNomorTelepon(registration.ayah.nomorTelepon) || '-'}
+                     {formatOptionalField(registration.ayah.nomorTelepon)}
                   </td>
                 </tr>
               </tbody>
@@ -239,7 +248,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nama</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.nama}
+                    {formatOptionalField(registration.ibu.nama)}
                     {registration.ibu.isDeceased ? " (Almh.)" : ""}
                   </td>
                 </tr>
@@ -247,42 +256,42 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">NIK</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.nik}
+                    {formatOptionalField(registration.ibu.nik)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Tahun Lahir</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.tahunLahir}
+                    {formatOptionalField(registration.ibu.tahunLahir)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pendidikan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.pendidikan}
+                    {formatOptionalField(registration.ibu.pendidikan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pekerjaan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.pekerjaan}
+                    {formatOptionalField(registration.ibu.pekerjaan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Penghasilan</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.penghasilan}
+                    {formatOptionalField(registration.ibu.penghasilan)}
                   </td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {getNomorTelepon(registration.ibu.nomorTelepon) || '-'}
+                    {formatOptionalField(registration.ibu.nomorTelepon)}
                   </td>
                 </tr>
               </tbody>
@@ -303,22 +312,22 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nama</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.nama}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.nama)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">NIK</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.nik}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.nik)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Tahun Lahir</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.tahunLahir}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.tahunLahir)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Hubungan</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.hubungan}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.hubungan)}</td>
                 </tr>
               </tbody>
             </table>
@@ -328,22 +337,22 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pendidikan</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.pendidikan}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.pendidikan)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Pekerjaan</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.pekerjaan}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.pekerjaan)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Penghasilan</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.penghasilan}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.penghasilan)}</td>
                 </tr>
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{getNomorTelepon(registration.wali.nomorTelepon) || '-'}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{formatOptionalField(registration.wali.nomorTelepon)}</td>
                 </tr>
               </tbody>
             </table>

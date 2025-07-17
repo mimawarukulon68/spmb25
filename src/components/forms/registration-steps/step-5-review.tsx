@@ -14,13 +14,15 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface Step5ReviewProps {
     formData: RegistrationFormData;
     districts: WilayahOption[]; 
-    villages: WilayahOption[]; 
+    villages: WilayahOption[];
+    isDirty: boolean;
 }
 
 export const Step5Review: React.FC<Step5ReviewProps> = ({
     formData,
     districts,
-    villages
+    villages,
+    isDirty
 }: Step5ReviewProps) => {
     const [isPdfPreviewOpen, setIsPdfPreviewOpen] = React.useState(false);
     const isMobile = useIsMobile();
@@ -81,12 +83,14 @@ export const Step5Review: React.FC<Step5ReviewProps> = ({
                     isOpen={isPdfPreviewOpen}
                     onClose={() => setIsPdfPreviewOpen(false)}
                     registration={getRegistrationDataForPreview()}
+                    isDirty={isDirty}
                 />
              ) : (
                 <DesktopPdfPreview
                     isOpen={isPdfPreviewOpen}
                     onClose={() => setIsPdfPreviewOpen(false)}
                     registration={getRegistrationDataForPreview()}
+                    isDirty={isDirty}
                 />
              )}
         </Card>
