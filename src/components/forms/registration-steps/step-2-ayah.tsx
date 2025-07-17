@@ -3,6 +3,7 @@
 
 import React from 'react';
 import type { Control, FormState, UseFormWatch, FieldErrors, FieldError } from 'react-hook-form';
+import { IMaskInput } from 'react-imask';
 
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import type { RegistrationFormData } from '@/lib/schemas';
 import { pendidikanOptionsList, pekerjaanOptionsList, penghasilanOptionsList } from '@/lib/schemas';
 
@@ -82,14 +84,36 @@ export const Step2Ayah: React.FC<Step2AyahProps> = ({
                         </FormItem>
                     )}
                 />
-                <FormField
+                 <FormField
                     control={control}
                     name="ayah.nik"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>NIK Ayah Kandung {isDeceased ? '(Opsional)' : '*'}</FormLabel>
                             <FormControl>
-                                <Input type="text" inputMode="numeric" maxLength={16} placeholder="16 digit NIK" {...field} value={typeof field.value === "string" ? field.value : ""} />
+                                <IMaskInput
+                                    mask="0000000000000000"
+                                    lazy={!nikIsFocused && !nikValue}
+                                    inputMode="numeric"
+                                    placeholder="16 digit NIK"
+                                    className={cn("flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", getFieldError('ayah.nik', formState.errors) && "border-destructive")}
+                                    value={field.value ?? ''}
+                                    unmask={true}
+                                    onAccept={(value) => field.onChange(value)}
+                                    onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
+                                        setNikIsFocused(true);
+                                        setTimeout(() => {
+                                            if (document.activeElement === e.target) {
+                                                e.target.setSelectionRange(0, 0);
+                                            }
+                                        }, 0);
+                                    }}
+                                    onBlur={(e) => {
+                                        field.onBlur();
+                                        setNikIsFocused(false);
+                                    }}
+                                    inputRef={field.ref}
+                                />
                             </FormControl>
                             <FormMessage />
                         </FormItem>

@@ -1,4 +1,7 @@
 // Tipe props lokal agar tidak error import
+import { format, parse, isValid } from 'date-fns';
+import { id } from 'date-fns/locale';
+
 interface FormulirF4Props {
   registration: any; // Gunakan 'any' atau sesuaikan dengan struktur data yang dipakai di project Anda
 }
@@ -6,7 +9,11 @@ interface FormulirF4Props {
 export function FormulirF4({ registration }: FormulirF4Props) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
-    return dateString;
+    const parsedDate = parse(dateString, "dd/MM/yyyy", new Date());
+    if (isValid(parsedDate)) {
+        return format(parsedDate, "dd MMMM yyyy", { locale: id });
+    }
+    return dateString; // fallback to original string if parsing fails
   };
 
   const currentDate = new Date().toLocaleDateString("id-ID", {
@@ -14,6 +21,20 @@ export function FormulirF4({ registration }: FormulirF4Props) {
     month: "long",
     year: "numeric",
   });
+
+  const getTempatTanggalLahir = () => {
+    const tempat = registration.siswa.tempatLahir;
+    const tanggal = registration.siswa.tanggalLahir;
+
+    if (!tempat && !tanggal) return "-";
+    
+    const parts: string[] = [];
+    if (tempat) parts.push(tempat);
+    if (tanggal) parts.push(formatDate(tanggal));
+
+    return parts.join(", ");
+  };
+
 
   // Helper untuk alamat lengkap (fullAddress)
   const getFullAddress = () => {
@@ -28,6 +49,10 @@ export function FormulirF4({ registration }: FormulirF4Props) {
     if (s.provinsiLabel) parts.push(s.provinsiLabel);
     if (s.kodePos) parts.push(s.kodePos);
     return parts.join(", ");
+  };
+
+  const getNomorTelepon = (nomor: string | undefined | null) => {
+    return nomor && nomor.trim() ? nomor : "-";
   };
 
   return (
@@ -103,7 +128,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
               <tr>
                 <td className="align-top w-[30%] py-0.5">Tempat, Tanggal Lahir</td>
                 <td className="align-top w-2 py-0.5">:</td>
-                <td className="align-top py-0.5 border-b border-dotted border-black">{registration.siswa.tempatLahir}, {formatDate(registration.siswa.tanggalLahir)}</td>
+                <td className="align-top py-0.5 border-b border-dotted border-black">{getTempatTanggalLahir()}</td>
               </tr>
               <tr>
                 <td className="align-top w-[30%] py-0.5">Agama</td>
@@ -195,7 +220,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ayah.nomorTelepon}
+                     {getNomorTelepon(registration.ayah.nomorTelepon)}
                   </td>
                 </tr>
               </tbody>
@@ -256,7 +281,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
                   <td className="align-top py-0.5 border-b border-dotted border-black">
-                    {registration.ibu.nomorTelepon}
+                    {getNomorTelepon(registration.ibu.nomorTelepon)}
                   </td>
                 </tr>
               </tbody>
@@ -317,7 +342,7 @@ export function FormulirF4({ registration }: FormulirF4Props) {
                 <tr>
                   <td className="align-top w-[30%] py-0.5">Nomor HP</td>
                   <td className="align-top w-2 py-0.5">:</td>
-                  <td className="align-top py-0.5 border-b border-dotted border-black">{registration.wali.nomorTelepon}</td>
+                  <td className="align-top py-0.5 border-b border-dotted border-black">{getNomorTelepon(registration.wali.nomorTelepon)}</td>
                 </tr>
               </tbody>
             </table>
