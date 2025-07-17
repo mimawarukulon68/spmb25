@@ -15,7 +15,7 @@ const Home = () => {
   return (
     <>
       {/* Hero Section */}
-      <div className="flex h-full flex-col">
+      <div className="flex flex-1 flex-col">
         <div className="relative flex flex-1 flex-col items-center justify-center rounded-br-[56px] px-3 py-4 pb-8 shadow-md sm:rounded-br-[100px] sm:pb-4">
           {/* Background Image and Gradient Overlay */}
           <Image
