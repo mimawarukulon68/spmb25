@@ -191,10 +191,10 @@ export function RegistrationForm() {
         form.setValue('ayah.nomorTelepon', '', { shouldValidate: true });
     } else {
         if (form.getValues('ayah.pekerjaan') === '-') {
-            form.setValue('ayah.pekerjaan', undefined, { shouldValidate: true });
+            form.setValue('ayah.pekerjaan', null);
         }
         if (form.getValues('ayah.penghasilan') === '-') {
-            form.setValue('ayah.penghasilan', undefined, { shouldValidate: true });
+            form.setValue('ayah.penghasilan', null);
         }
     }
   }, [isAyahDeceased, form]);
@@ -211,10 +211,10 @@ export function RegistrationForm() {
         form.setValue('ibu.nomorTelepon', '', { shouldValidate: true });
       } else {
         if (form.getValues('ibu.pekerjaan') === '-') {
-            form.setValue('ibu.pekerjaan', undefined, { shouldValidate: true });
+            form.setValue('ibu.pekerjaan', null);
         }
         if (form.getValues('ibu.penghasilan') === '-') {
-            form.setValue('ibu.penghasilan', undefined, { shouldValidate: true });
+            form.setValue('ibu.penghasilan', null);
         }
       }
   }, [isIbuDeceased, form]);
