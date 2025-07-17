@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription, // Only this line is added to the import
 } from '@/components/ui/dialog';
 import {
   Download,
@@ -142,6 +143,10 @@ export function MobilePdfPreview({ isOpen, onClose, registration }: MobilePdfPre
               <DialogTitle className="text-lg font-semibold text-center">
                 Formulir SPMB - Folio
               </DialogTitle>
+              {/* Only these 3 lines are added */}
+              <DialogDescription className="sr-only">
+                Pratinjau formulir pendaftaran dalam format PDF untuk perangkat mobile.
+              </DialogDescription>
               <Button variant="ghost" size="sm" onClick={onClose} className="absolute right-0 h-8 w-8 p-0">
                 <X className="w-4 h-4" />
               </Button>

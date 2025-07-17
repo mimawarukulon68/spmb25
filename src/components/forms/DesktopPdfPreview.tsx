@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription, // Added DialogDescription import
 } from '@/components/ui/dialog';
 import {
   Download,
@@ -18,7 +19,7 @@ import type { RegistrationFormData } from '@/lib/schemas';
 import { FormulirF4 } from '@/components/forms/FormulirF4';
 import { generatePDF } from '@/lib/pdf-generator';
 import { useToast } from '@/hooks/use-toast';
-import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
 interface DesktopPdfPreviewProps {
   isOpen: boolean;
@@ -28,29 +29,11 @@ interface DesktopPdfPreviewProps {
 
 export function DesktopPdfPreview({ isOpen, onClose, registration }: DesktopPdfPreviewProps) {
   const { toast } = useToast();
-  const pdfPreviewId = 'pdf-preview-html-desktop'; // Use a unique ID for desktop
+  const pdfPreviewId = 'pdf-preview-html-desktop';
   const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
-  
-  // Prevent page zoom on mobile when modal is open
-  useEffect(() => {
-    if (isOpen) {
-      const viewport = document.querySelector('meta[name="viewport"]');
-      if (viewport) {
-        const originalContent = viewport.getAttribute('content');
-        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=no');
-
-        return () => {
-          if (originalContent) {
-            viewport.setAttribute('content', originalContent);
-          }
-        };
-      }
-    }
-  }, [isOpen]);
-
+  const transformWrapperRef = useRef<ReactZoomPanPinchRef>(null); // Create a ref
 
   const getPreviewElement = () => {
-    // Ensure this ID matches the hidden element's ID
     return document.getElementById(pdfPreviewId);
   };
 
@@ -82,6 +65,7 @@ export function DesktopPdfPreview({ isOpen, onClose, registration }: DesktopPdfP
         description: "File telah disimpan ke perangkat Anda",
       });
     } catch (error) {
+      console.error("Error downloading PDF:", error); // Added error logging
       toast({
         title: "Gagal mengunduh PDF",
         description: "Terjadi kesalahan saat mengunduh PDF",
@@ -112,6 +96,7 @@ export function DesktopPdfPreview({ isOpen, onClose, registration }: DesktopPdfP
         description: "Gunakan menu browser untuk download atau print",
       });
     } catch (error) {
+      console.error("Error opening PDF in new tab:", error); // Added error logging
       toast({
         title: "Gagal membuka PDF",
         description: "Terjadi kesalahan saat membuka PDF",
@@ -122,72 +107,78 @@ export function DesktopPdfPreview({ isOpen, onClose, registration }: DesktopPdfP
     }
   };
 
-
   return (
     <>
-      {/* Hidden element for PDF generation */}
-      <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
-        <div id={pdfPreviewId}>
+      {/* Hidden element for PDF generation. Keep it for accurate PDF generation regardless of UI scaling. */}
+      <div style={{ position: 'absolute', left: '-9999px', zIndex: -1 }}>
+        <div id={pdfPreviewId} className="bg-white" style={{width: '210mm', minHeight: '330mm'}}>
           <FormulirF4 registration={registration} />
         </div>
       </div>
       
-      {/* Modal for Desktop */}
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent
           className="max-w-full w-full h-screen p-0 gap-0 m-0 rounded-none flex flex-col"
           style={{ height: "100dvh" }}
         >
-          <DialogHeader className="p-3 border-b bg-white z-10 flex-shrink-0">
+          <DialogHeader className="p-3 border-b bg-background z-10 flex-shrink-0 rounded-t-lg">
             <div className="relative flex items-center justify-center w-full">
               <DialogTitle className="text-lg font-semibold text-center">
-                Formulir SPMB - Folio (Desktop Preview)
+                Pratinjau Formulir - Folio
               </DialogTitle>
-              <Button variant="ghost" size="sm" onClick={onClose} className="absolute right-0 h-8 w-8 p-0">
+              {/* Added DialogDescription for accessibility */}
+              <DialogDescription className="sr-only">
+                Pratinjau formulir pendaftaran dalam format PDF.
+              </DialogDescription>
+              <Button variant="ghost" size="sm" onClick={onClose} className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 p-0">
                 <X className="w-4 h-4" />
               </Button>
             </div>
           </DialogHeader>
           
-          <TransformWrapper
-            initialScale={0.5}
-            minScale={0.2}
-            maxScale={4}
-            centerOnInit
-            limitToBounds
-            doubleClick={{ disabled: true }}
-          >
-            {({ resetTransform, ...rest }) => (
-              <>
-                <div className="flex-1 overflow-hidden bg-gray-100">
-                  <TransformComponent
-                    wrapperStyle={{ width: "100%", height: "100%" }}
-                    contentStyle={{ width: "fit-content", margin: "auto" }}
-                  >
-                    <div className="bg-white shadow-lg" style={{width: '210mm', minHeight: '330mm'}}>
-                      <FormulirF4 registration={registration} />
-                    </div>
-                  </TransformComponent>
+          <div className="flex-1 overflow-auto bg-gray-200"> {/* This div ensures scrollability for the content if it overflows */} 
+            <TransformWrapper
+              ref={transformWrapperRef} // Assign the ref here
+              key={isOpen ? 'open' : 'closed'} // Force remount on open/close for reset
+              centerOnInit // Center on initial render
+              minScale={0.1}
+              maxScale={4}
+              doubleClick={{ disabled: true }}
+              initialScale={0.4} // A fixed initial scale (adjust as needed for ideal "fit" visually)
+              wheel={{ step: 0.1 }} // Removed activationKeys to enable simple scroll zoom
+              panning={{ velocityEqualToMove: true }} // Panning with velocity
+            >
+              <TransformComponent
+                wrapperStyle={{ width: "100%", height: "100%" }}
+                // contentStyle removed, TransformWrapper's centerOnInit handles centering
+              >
+                <div className="bg-white shadow-lg" style={{width: '210mm', minHeight: '330mm'}}>
+                  <FormulirF4 registration={registration} />
                 </div>
+              </TransformComponent>
+            </TransformWrapper>
+          </div>
 
-                <div className="border-t bg-white flex-shrink-0">
-                  <div className="flex gap-2 justify-center items-center max-w-sm mx-auto p-3">
-                    <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
-                      <FileText className="w-4 h-4 mr-2" />
-                      Buka di Tab Baru
-                    </Button>
-                    <Button onClick={() => resetTransform()} variant="outline" size="icon" aria-label="Reset View">
-                      <RefreshCw className="w-4 h-4" />
-                    </Button>
-                    <Button onClick={handleDownload} disabled={isGeneratingDownload} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
-          </TransformWrapper>
+          <div className="border-t bg-background flex-shrink-0 p-3 rounded-b-lg"> {/* Button bar always visible at the bottom */} 
+            <div className="flex gap-2 justify-center items-center max-w-lg mx-auto">
+              <Button onClick={openPdfInNewTab} disabled={isGeneratingDownload} variant="outline" className="flex-1" size="sm">
+                <FileText className="w-4 h-4 mr-2" />
+                Buka di Tab Baru
+              </Button>
+              <Button 
+                onClick={() => transformWrapperRef.current?.resetTransform()} 
+                variant="outline" 
+                size="icon" 
+                aria-label="Reset View"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </Button>
+              <Button onClick={handleDownload} disabled={isGeneratingDownload} className="bg-green-600 hover:bg-green-700 flex-1" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Download PDF
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </>
