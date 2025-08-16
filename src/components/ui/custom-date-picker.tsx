@@ -71,16 +71,16 @@ export function CustomDatePicker({
   const toYear = currentYear;
 
   const iMaskOptions: Record<string, any> = {
-    mask: Date,
-    pattern: 'd{/}m{/}Y',
+    mask: 'DD/MM/YYYY',
+    pattern: 'd{/}`m{/}`Y',
     lazy: !isFocused && !value,
     placeholderChar: '_',
     format: (date: any) => format(date, "dd/MM/yyyy"),
     parse: (str: string) => parse(str, "dd/MM/yyyy", new Date()),
     blocks: {
-      d: { mask: IMask.MaskedRange, from: 1, to: 31, maxLength: 2, autofix: 'pad' },
-      m: { mask: IMask.MaskedRange, from: 1, to: 12, maxLength: 2, autofix: 'pad' },
-      Y: { mask: IMask.MaskedRange, from: fromYear, to: toYear, maxLength: 4 },
+      DD: { mask: IMask.MaskedRange, from: 1, to: 31, maxLength: 2, autofix: 'pad', placeholderChar: 'D'},
+      MM: { mask: IMask.MaskedRange, from: 1, to: 12, maxLength: 2, autofix: 'pad', placeholderChar: 'M'},
+      YYYY: { mask: IMask.MaskedRange, from: fromYear, to: toYear, maxLength: 4, placeholderChar: 'Y'},
     },
   };
   
