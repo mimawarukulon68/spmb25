@@ -62,7 +62,8 @@ export function BottomNavbar() {
               onClick={(e) => handleClick(e, item.path)}
               className={cn(
                 'nav-item flex h-full cursor-pointer flex-col items-center justify-center gap-1 px-2 py-1 transition-colors duration-200',
-                isActive ? 'text-primary' : 'text-muted-foreground'
+                isActive ? 'text-primary' : 'text-muted-foreground',
+                'hover:text-primary active:scale-95 active:text-primary transition-transform'
               )}
             >
               <div className="relative z-10 flex flex-col items-center justify-center">
