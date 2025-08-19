@@ -112,7 +112,9 @@ const siswaSchema = z.object({
   namaLengkap: z.string().min(1, "Nama lengkap wajib diisi"),
   namaPanggilan: z.string().min(1, "Nama panggilan wajib diisi"),
   jenisKelamin: z.enum(["Laki-laki", "Perempuan"], { required_error: "Jenis kelamin wajib dipilih" }),
-  nisn: z.string().min(1, "NISN wajib diisi").length(10, { message: "NISN harus 10 digit angka" }).regex(/^\d+$/, { message: "NISN harus berupa angka" }),
+  nisn: z.string().optional().refine(val => !val || (val.length === 10 && /^\d+$/.test(val)), {
+    message: "NISN harus 10 digit angka jika diisi",
+  }),
   nikSiswa: z.string().min(1, "NIK wajib diisi").length(16, { message: "NIK harus 16 digit angka" }).regex(/^\d+$/, { message: "NIK harus berupa angka" }),
   tempatLahir: z.string().min(1, "Tempat lahir wajib diisi"),
   tanggalLahir: z.string({ required_error: "Tanggal lahir wajib diisi" })
