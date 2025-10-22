@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable}`}>
+    <html lang="en" className={`${poppins.variable}`} suppressHydrationWarning>
       <head />
       <body className="font-body antialiased">
         <div className="mx-auto min-h-[100dvh] max-w-3xl bg-background text-foreground pb-[57px] flex flex-col">
